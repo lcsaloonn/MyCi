@@ -300,9 +300,9 @@ If two answers fit, the file has two roles: split it.
 - `fetch`, `process.env`, re-exports and circular imports;
 - that every imported package is declared in `package.json`.
 
-Frontends are the apps named `web*`, APIs the apps named `api*`.
+`check-structure` (dependency-cruiser, `dependency-cruiser.cjs`) checks where each file goes and what it imports: the folders, the "Can import" rows, the zones, and the isolation of groups, features, modules and component folders. It runs once per app, service and package, with each one's `tsconfig.json`.
 
-Not checked yet: the folders, and the "Can import" rows between project files. Follow them from this document.
+Frontends are the apps named `web*`, APIs the apps named `api*`.
 
 ## Rules no tool checks
 
