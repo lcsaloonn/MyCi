@@ -1,17 +1,29 @@
 {
 	"name": "@lcsaloonn/myci",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"private": true,
 	"description": "The CI of my apps: the file architecture rules, and the Biome and dependency-cruiser checks that enforce them",
 	"type": "module",
+	"bin": {
+		"check-structure": "./check-structure.mjs"
+	},
 	"exports": {
-		"./biome": "./biome.json"
+		"./biome": "./biome.json",
+		"./dependency-cruiser": "./dependency-cruiser.cjs"
 	},
 	"files": [
 		"ARCHITECTURE.md",
-		"biome.json"
+		"biome.json",
+		"check-structure.mjs",
+		"dependency-cruiser.cjs"
 	],
 	"scripts": {
 		"build": "node scripts/build-biome.mjs && npx -y @biomejs/biome@2.6.10 format --write biome.json"
+	},
+	"dependencies": {
+		"dependency-cruiser": "^18.9.1"
+	},
+	"peerDependencies": {
+		"typescript": ">=7.1"
 	}
 }
