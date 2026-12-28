@@ -1,8 +1,8 @@
 {
-	"name": "@lcsaloonn/architecture",
+	"name": "@lcsaloonn/myci",
 	"version": "1.0.0",
 	"private": true,
-	"description": "File architecture and role suffixes for TypeScript monorepos, with the Biome config that checks them",
+	"description": "The CI of my apps: the file architecture rules, and the Biome and dependency-cruiser checks that enforce them",
 	"type": "module",
 	"exports": {
 		"./biome": "./biome.json"
