@@ -1,0 +1,700 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"formatter": {
+		"enabled": true
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"complexity": {
+				"noExcessiveCognitiveComplexity": "error",
+				"noExcessiveLinesPerFunction": {
+					"level": "error",
+					"options": {
+						"maxLines": 100,
+						"skipBlankLines": true
+					}
+				}
+			},
+			"style": {
+				"useBlockStatements": "error"
+			},
+			"correctness": {
+				"noUndeclaredDependencies": "error"
+			}
+		}
+	},
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["**/*.tsx"],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"noExcessiveLinesPerFunction": {
+							"level": "error",
+							"options": {
+								"maxLines": 300,
+								"skipBlankLines": true
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/*/src/**", "services/*/src/**", "packages/*/src/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noProcessEnv": "error",
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"fetch": "Network calls: only in a .service (frontend) or a .client (backend)"
+								}
+							}
+						}
+					},
+					"performance": {
+						"noBarrelFile": "error",
+						"noReExportAll": "error"
+					},
+					"suspicious": {
+						"noImportCycles": "error"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/src/**/*.config.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noProcessEnv": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/web*/src/**/*.service.ts",
+				"apps/api*/src/**/*.client.ts",
+				"services/*/src/**/*.client.ts",
+				"packages/*/src/**/*.client.ts",
+				"**/__test__/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedGlobals": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/*/src/**", "!**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component|context)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|query|mutation|store|service|schema|middleware|client|repository|db|db-schema|config|helper|type|constant|error)[.]ts)"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/*/src/**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:service|helper)[.]test[.]ts"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/web*/src/**",
+				"!apps/web*/src/routes/**",
+				"!**/__test__/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "(?:(?:main|app|router)[.]tsx?|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component|view|layout|context)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|query|mutation|store|service|schema|config|helper|type|constant|error)[.]ts)"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/web*/src/**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:helper)[.]test[.]ts"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/api*/src/**", "!**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "(?:(?:main|app|router|server)[.]ts|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:route|controller|middleware|service|repository|client|db|db-schema|schema|config|helper|type|constant|error)[.]ts)"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/api*/src/**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:service|helper)[.]test[.]ts"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["services/*/src/**", "!**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "(?:(?:main|server)[.]ts|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:handler|service|repository|client|db|db-schema|schema|config|helper|type|constant|error)[.]ts)"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["services/*/src/**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:service|helper)[.]test[.]ts"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/shared/src/**", "!**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:helper|type|constant|error)[.]ts|[a-z0-9]+(?:-[a-z0-9]+)*-(?:request|response)[.]contract[.]ts)"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/shared/src/**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:helper)[.]test[.]ts"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/db/src/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:db|db-schema|config|type|constant|error)[.]ts)"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/ui/src/**", "!**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|helper|type|constant|error)[.]ts)"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["packages/ui/src/**/__test__/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:helper)[.]test[.]ts"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/web*/src/routes/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": {
+							"level": "error",
+							"options": {
+								"match": "[a-zA-Z0-9_$].*[.]ts"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/web*/src/**", "packages/ui/src/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"pg",
+											"mysql2",
+											"mysql2/**",
+											"mongodb",
+											"mongoose",
+											"knex",
+											"typeorm",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"@prisma/client"
+										],
+										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
+									},
+									{
+										"group": ["@aws-sdk/**"],
+										"message": "Cloud SDK: only in .client, .repository and .db"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									}
+								],
+								"paths": {
+									"@tanstack/react-query": {
+										"importNames": [
+											"useQuery",
+											"useQueries",
+											"useSuspenseQuery",
+											"useSuspenseQueries",
+											"useInfiniteQuery",
+											"useSuspenseInfiniteQuery",
+											"useMutation",
+											"queryOptions",
+											"infiniteQueryOptions"
+										],
+										"message": "TanStack Query: only in .query and .mutation"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/web*/src/**/*.query.ts",
+				"apps/web*/src/**/*.mutation.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"pg",
+											"mysql2",
+											"mysql2/**",
+											"mongodb",
+											"mongoose",
+											"knex",
+											"typeorm",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"@prisma/client"
+										],
+										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
+									},
+									{
+										"group": ["@aws-sdk/**"],
+										"message": "Cloud SDK: only in .client, .repository and .db"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/web*/src/shared/components/ui/**",
+				"packages/ui/src/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"pg",
+											"mysql2",
+											"mysql2/**",
+											"mongodb",
+											"mongoose",
+											"knex",
+											"typeorm",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"@prisma/client"
+										],
+										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
+									},
+									{
+										"group": ["@aws-sdk/**"],
+										"message": "Cloud SDK: only in .client, .repository and .db"
+									}
+								],
+								"paths": {
+									"@tanstack/react-query": {
+										"importNames": [
+											"useQuery",
+											"useQueries",
+											"useSuspenseQuery",
+											"useSuspenseQueries",
+											"useInfiniteQuery",
+											"useSuspenseInfiniteQuery",
+											"useMutation",
+											"queryOptions",
+											"infiniteQueryOptions"
+										],
+										"message": "TanStack Query: only in .query and .mutation"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/api*/src/**",
+				"services/*/src/**",
+				"packages/db/src/**",
+				"packages/shared/src/**"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"react",
+											"react/**",
+											"react-dom",
+											"react-dom/**",
+											"@tanstack/**"
+										],
+										"message": "Frontend library: not in the backend nor in the shared package"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									},
+									{
+										"group": [
+											"pg",
+											"mysql2",
+											"mysql2/**",
+											"mongodb",
+											"mongoose",
+											"knex",
+											"typeorm",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"@prisma/client"
+										],
+										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
+									},
+									{
+										"group": ["@aws-sdk/**"],
+										"message": "Cloud SDK: only in .client, .repository and .db"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/api*/src/**/*.repository.ts",
+				"services/*/src/**/*.repository.ts",
+				"packages/db/src/**/*.repository.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"react",
+											"react/**",
+											"react-dom",
+											"react-dom/**",
+											"@tanstack/**"
+										],
+										"message": "Frontend library: not in the backend nor in the shared package"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/api*/src/**/*.db.ts",
+				"services/*/src/**/*.db.ts",
+				"packages/db/src/**/*.db.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"react",
+											"react/**",
+											"react-dom",
+											"react-dom/**",
+											"@tanstack/**"
+										],
+										"message": "Frontend library: not in the backend nor in the shared package"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/api*/src/**/*.db-schema.ts",
+				"services/*/src/**/*.db-schema.ts",
+				"packages/db/src/**/*.db-schema.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"react",
+											"react/**",
+											"react-dom",
+											"react-dom/**",
+											"@tanstack/**"
+										],
+										"message": "Frontend library: not in the backend nor in the shared package"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									},
+									{
+										"group": ["@aws-sdk/**"],
+										"message": "Cloud SDK: only in .client, .repository and .db"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"apps/api*/src/**/*.client.ts",
+				"services/*/src/**/*.client.ts",
+				"packages/db/src/**/*.client.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"react",
+											"react/**",
+											"react-dom",
+											"react-dom/**",
+											"@tanstack/**"
+										],
+										"message": "Frontend library: not in the backend nor in the shared package"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									},
+									{
+										"group": [
+											"pg",
+											"mysql2",
+											"mysql2/**",
+											"mongodb",
+											"mongoose",
+											"knex",
+											"typeorm",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"@prisma/client"
+										],
+										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.d.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.gen.ts"],
+			"linter": {
+				"enabled": false
+			},
+			"formatter": {
+				"enabled": false
+			},
+			"assist": {
+				"enabled": false
+			}
+		}
+	]
+}
