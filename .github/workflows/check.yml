@@ -1,0 +1,29 @@
+# The CI of every app. In the app's own workflow:
+#
+#   on: [push, pull_request]
+#   jobs:
+#     check:
+#       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.1.0
+#
+# The app needs a .nvmrc, a packageManager field, and @biomejs/biome in its devDependencies.
+name: check
+
+on:
+  workflow_call:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec biome ci .
+      - run: pnpm exec check-structure
+      - run: pnpm run --if-present typecheck
+      - run: pnpm run --if-present test
+      - run: pnpm run --if-present build
