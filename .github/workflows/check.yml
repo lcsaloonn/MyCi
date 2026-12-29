@@ -3,7 +3,7 @@
 #   on: [push, pull_request]
 #   jobs:
 #     check:
-#       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.2.0
+#       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.2.1
 #
 # The app needs a .nvmrc, a packageManager field, and @biomejs/biome in its devDependencies.
 name: check

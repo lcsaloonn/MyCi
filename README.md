@@ -4,7 +4,7 @@ The CI of my apps: the file architecture rules for TypeScript monorepos (React, 
 
 - [claude/](claude/): what Claude Code loads in every app, copied into its `.claude/rules/myci/`:
   - [architecture/](claude/architecture/): the file architecture, one file per zone (`common.md` for all). Each file has one role, given by its suffix (`name.role.ts`), which decides where it goes and what it may import.
-  - [rules/](claude/rules/): how to write the code, one file per zone, never repeating the architecture.
+  - [code/](claude/code/): how to write the code, one file per zone, never repeating the architecture.
   - [stack.md](claude/stack.md): the libraries every app uses, which the rules may name.
 
   Each file other than `common.md` and `stack.md` names the paths it applies to, so Claude loads it only there.
@@ -20,7 +20,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
 1. Install it, pinned to a tag (it brings dependency-cruiser; the app has `typescript` 7.1+ and `@biomejs/biome`):
 
    ```sh
-   pnpm add -D github:lcsaloonn/MyCi#v1.2.0
+   pnpm add -D github:lcsaloonn/MyCi#v1.2.1
    ```
 
 2. Extend the Biome config in `biome.jsonc`:
@@ -51,7 +51,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
    on: [push, pull_request]
    jobs:
      check:
-       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.2.0
+       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.2.1
    ```
 
    It runs `biome ci .`, `check-structure`, then the app's `typecheck`, `test` and `build` scripts when they exist.
