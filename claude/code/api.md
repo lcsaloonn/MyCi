@@ -7,7 +7,7 @@ paths:
 
 ## Modules
 
-- One module per resource. One `<action>-<thing>.service.ts` per service function, one `<module>-<kind>.repository.ts` per kind of statement (find, insert, update, delete; a read is named `find<What it finds>`), and the `to<Thing>Response` mappers in the module's `.helper`.
+- One module per resource. One service function per `.service` file, and the `to<Thing>Response` mappers in the module's `.helper`.
 - A sub-resource lives in its own module, declares `/:id/<sub>`, and is mounted on its parent's path.
 - No repository interfaces and no DI container: repositories use the ORM directly.
 - Ports only for outside services (AI, the auth provider's user data, object storage…): a plain function type in `shared/types/`. The real adapter is a `.client`, plus a fake for tests and dev. A `.middleware` builds it from the environment and sets it on the context, and the controller passes it to the service.
@@ -23,6 +23,16 @@ paths:
 
 - A service takes the database (or the transaction) first, then the user id, then the rest. No classes, and no Hono context.
 - It orchestrates repositories and returns Responses. Writes that must succeed together run in one transaction, and the repositories receive it.
+
+## Database
+
+- One table per `.db-schema` file. Columns several tables share (the id, timestamps) come from one common file: a table lists them by name, never retypes them.
+- The schema changes through generated migrations: edit the `.db-schema` files, generate, read the SQL it wrote, commit the schema and the migration together, then migrate. Never edit a generated migration. SQL the ORM can't express (extensions, functions, triggers) goes in a custom migration.
+- Enum values come from the contracts' value lists, so the schemas and the column agree. Changing them needs a new migration.
+- Child rows reference their parent with a cascade on delete.
+- A list of plain strings always read and written whole is a column of its parent row, not a child table. A child table is for items that have their own id or fields, or are written one by one.
+- A total read with every list (an average, a count) is a column of the parent, kept by the database (a trigger), never written by the API.
+- A query uses an expression index only when it repeats the exact same expression.
 
 ## Ownership (security)
 

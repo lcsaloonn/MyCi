@@ -33,3 +33,4 @@ services/send-email/src/      flat, no subfolders
 
 - The handler validates the event, calls one service and formats the response. Nothing else.
 - One folder is one deployment.
+- A service that needs data calls the API, or has its own database: never the API's tables.

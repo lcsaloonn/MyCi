@@ -13,7 +13,7 @@ This file holds what every zone shares. Each zone has its own file beside it: `w
 3. A file imports only what its row's "Can import" allows. Everything else is forbidden. `import type` ships no code, so it ignores the rows, but not the zone rules below.
 4. No circular imports.
 5. No `index.ts` that re-exports other files. Import the file directly.
-6. Code starts where it is used. It moves up only when a second user needs it: to the group's `shared/`, then the app's `shared/`, then `packages/`.
+6. Code starts where it is used. It moves up only when a second user needs it: to the group's `shared/`, then the app's `shared/`, then `packages/`. An app's `shared/` never imports its groups or modules.
 7. `.component`, `.view`, `.layout` and `.context` files are always `.tsx`: they are the only ones that return JSX. Every other file is `.ts`, route files included.
 8. The rules apply to the files in `src/`. Tool configs (`vite.config.ts`), scripts and migrations stay out. `.d.ts` and `.gen.ts` files are exempt.
 
@@ -36,7 +36,6 @@ services/
   <name>/       one lambda or microservice per folder
 packages/
   shared/       what any app can use, and every contract between apps
-  db/           database used by the API and the services (optional)
   ui/           components used by several frontends (optional)
   <other>/      code for one kind of app, or too specific for shared/
 ```

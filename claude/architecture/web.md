@@ -75,7 +75,6 @@ Create a folder only when it has a file.
 
 - A group never imports another group. What two groups need goes in `src/shared/`.
 - A feature uses only its own files and its group's `shared/`. The group's views can use all its features.
-- `src/shared/` never imports a group.
 - Every layout is in `src/shared/layouts/`, so the whole app keeps one frame.
 - A component gets its own folder when it has companion files (hook, helper, type). In `src/shared/components/` it always has one. Outside its folder, only its `.component`, `.type`, `.constant` and `.error` can be imported.
 

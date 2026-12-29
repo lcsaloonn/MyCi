@@ -17,7 +17,8 @@
 //              - web: folder names. `scope` says where those folders can be: "feature" (in a
 //                feature, its group's shared/ and the app's shared/), "group" (the group only)
 //                or "app" (the app's shared/ only). "components" is its component's folder.
-//              - api: "module" (flat in its module) or "shared/<folder>".
+//              - api: "module" (the module's root), "module/<folder>" (a folder of the
+//                module), or a folder of src/ ("db", "shared/<folder>").
 //              - services, and every package but ui and shared, are flat.
 
 // ---------------------------------------------------------------- Libraries
@@ -197,13 +198,13 @@ const WEB = {
 const BACKEND = {
 	service: {
 		role: "Business logic",
-		folders: ["module"],
+		folders: ["module/services"],
 		canImport: ["service", "repository", "client", "config", "helper"],
 		tested: true,
 	},
 	repository: {
 		role: "Reads and writes the database, built from the tables",
-		folders: ["module", "shared/repositories"],
+		folders: ["module/repositories", "shared/repositories"],
 		canImport: ["repository", "db-schema", "helper"],
 		libraries: ["orm", "sdk"],
 	},
@@ -216,13 +217,13 @@ const BACKEND = {
 	},
 	db: {
 		role: "Database connection",
-		folders: ["shared/db"],
+		folders: ["db"],
 		canImport: ["db-schema", "config"],
 		libraries: ["orm", "sdk"],
 	},
 	"db-schema": {
 		role: "Tables and relations",
-		folders: ["module"],
+		folders: ["db"],
 		canImport: ["db-schema"],
 		libraries: ["orm"],
 	},
@@ -303,16 +304,16 @@ const ZONES = {
 	api: { ...API, ...BACKEND },
 	services: { ...SERVICES, ...BACKEND },
 	ui: pick(WEB, ["component", "hook", "helper", "type", "constant", "error"]),
-	db: pick(BACKEND, ["db", "db-schema", "config", "type", "constant", "error"]),
 	shared: {
 		...pick(BACKEND, ["helper", "type", "constant", "error"]),
 		contract: CONTRACT,
 	},
-	// a package for one kind of app: no page, no layout, no route, no controller
+	// a package for one kind of app: no page, no layout, no route, no controller, and
+	// no database (it lives in the API or the service that owns it)
 	other: mergeFamilies(
 		omit(WEB, ["view", "layout"]),
 		omit(API, ["route", "controller"]),
-		BACKEND,
+		omit(BACKEND, ["db", "db-schema"]),
 	),
 };
 

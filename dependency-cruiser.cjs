@@ -61,7 +61,14 @@ const inScope = (scope) => (entry) => entry.scope === scope;
 // In the app's shared/, a component folder sits in app/, composite/ or ui/.
 const sharedFolder = (folder) =>
 	folder === "components" ? "components/(app|composite|ui)/[^/]+" : folder;
-const apiShared = (_entry, folder) => folder.startsWith("shared/");
+// In the API, "module" is a module's root and "module/<folder>" a folder of it.
+const inModule = (_entry, folder) => folder.split("/")[0] === "module";
+const notInModule = (entry, folder) => !inModule(entry, folder);
+const moduleFolders = (map) =>
+	Object.entries(map).map(
+		([folder, roles]) =>
+			`${folder.replace("module", "modules/[^/]+")}/[^/]+${suffix(roles)}`,
+	);
 const TYPES = NEUTRAL.filter((role) => role !== "contract");
 
 const PLACES = {
@@ -80,8 +87,8 @@ const PLACES = {
 	],
 	api: [
 		"(main|app|router|server)[.]ts$",
-		`modules/[^/]+/[^/]+${suffix(byFolder("api").module)}`,
-		...folders(byFolder("api", apiShared)),
+		...moduleFolders(byFolder("api", inModule)),
+		...folders(byFolder("api", notInModule)),
 	],
 	services: ["(main|server)[.]ts$", flat("services")],
 	ui: folders(byFolder("ui")),
@@ -90,20 +97,18 @@ const PLACES = {
 		`types/.*${suffix(TYPES)}`,
 		`types/contracts/[^/]+/.*${suffix(["contract", ...TYPES])}`,
 	],
-	db: [flat("db")],
 	other: [flat("other")],
 };
 
 // ---------------------------------------------------------------- Zones
 // deny: the packages the zone may not use (null: any its package.json declares)
 const ZONES = {
-	web: { root: "^apps/web[^/]*/src/", deny: "^packages/db/" },
+	web: { root: "^apps/web[^/]*/src/", deny: null },
 	api: { root: "^apps/api[^/]*/src/", deny: "^packages/ui/" },
 	services: { root: "^services/[^/]+/src/", deny: "^packages/ui/" },
 	ui: { root: "^packages/ui/src/", deny: "^packages/(?!ui/|shared/)" },
-	db: { root: "^packages/db/src/", deny: "^packages/(?!db/|shared/)" },
 	shared: { root: "^packages/shared/src/", deny: "^packages/(?!shared/)" },
-	other: { root: "^packages/(?!(shared|db|ui)/)[^/]+/src/", deny: null },
+	other: { root: "^packages/(?!(shared|ui)/)[^/]+/src/", deny: null },
 };
 
 const rule = (name, comment, from, to) => ({
@@ -294,10 +299,10 @@ module.exports = {
 			{ path: "^apps/$1/src/features/$2/features/" },
 		),
 		rule(
-			"web-shared-independent",
-			"src/shared/ never imports a group",
-			{ path: "^apps/web[^/]*/src/shared/" },
-			{ path: "^apps/web[^/]*/src/features/" },
+			"app-shared-independent",
+			"An app's src/shared/ never imports its groups or modules",
+			{ path: "^apps/([^/]+)/src/shared/" },
+			{ path: "^apps/$1/src/(features|modules)/" },
 		),
 		rule(
 			"shared-components-downward",
@@ -319,21 +324,12 @@ module.exports = {
 		),
 		rule(
 			"api-modules-isolated",
-			"A module uses another module only through its .service, .type, .constant and .error",
-			{
-				path: "^apps/(api[^/]*)/src/modules/([^/]+)/",
-				pathNot: suffix(["db-schema"]),
-			},
+			"Another module is used only through its .service, .type, .constant and .error files",
+			{ path: "^apps/(api[^/]*)/src/modules/([^/]+)/" },
 			{
 				path: "^apps/api[^/]*/src/modules/",
 				pathNot: ["^apps/$1/src/modules/$2/", suffix(["service", ...NEUTRAL])],
 			},
-		),
-		rule(
-			"api-shared-independent",
-			"shared/ never imports a module (except .db, which reads the .db-schema files)",
-			{ path: "^apps/api[^/]*/src/shared/", pathNot: suffix(["db"]) },
-			{ path: "^apps/api[^/]*/src/modules/" },
 		),
 		rule(
 			"no-test-in-prod",

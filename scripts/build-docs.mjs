@@ -28,9 +28,18 @@ const webFolder = (role, { folders, scope }) =>
 		})
 		.join(", or ");
 
+// Where an API file goes, in words: module, the module's `services/`, or `shared/clients/`.
 const apiFolder = ({ folders }) =>
 	folders
-		.map((folder) => (folder === "module" ? "module" : code(`${folder}/`)))
+		.map((folder) => {
+			if (folder === "module") {
+				return "module";
+			}
+			if (folder.startsWith("module/")) {
+				return `the module's ${code(`${folder.slice("module/".length)}/`)}`;
+			}
+			return code(`${folder}/`);
+		})
 		.join(", ");
 
 const TABLES = {
