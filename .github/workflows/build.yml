@@ -1,0 +1,21 @@
+# MyCi's own check: biome.json and the extension tables of claude/architecture/ are built
+# from extensions.cjs. This fails when someone changed it and forgot `pnpm build`.
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm run build
+      - name: The built files are committed
+        run: git diff --exit-code -- biome.json claude/
+      - name: The dependency-cruiser config loads
+        run: node -e "require('./dependency-cruiser.cjs')"
