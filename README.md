@@ -19,7 +19,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
 1. Install it, pinned to a tag (it brings dependency-cruiser; the app has `typescript` 7.1+ and `@biomejs/biome`):
 
    ```sh
-   pnpm add -D github:lcsaloonn/MyCi#v1.2.1
+   pnpm add -D github:lcsaloonn/MyCi#v2.0.0
    ```
 
 2. Extend the Biome config in `biome.jsonc`:
@@ -50,7 +50,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
    on: [push, pull_request]
    jobs:
      check:
-       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.2.1
+       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v2.0.0
    ```
 
    It runs `biome ci .`, `check-structure`, then the app's `typecheck`, `test` and `build` scripts when they exist.
