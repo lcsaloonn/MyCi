@@ -24,6 +24,33 @@ paths:
 - A service takes the database (or the transaction) first, then the user id, then the rest. No classes, and no Hono context.
 - It orchestrates repositories and returns Responses. Writes that must succeed together run in one transaction, and the repositories receive it.
 
+## Repositories
+
+A repository's functions take their names from this table. Build only the ones a service needs.
+
+| Category | Function | What it does |
+| --- | --- | --- |
+| Find | `findById(id)` | Returns one row by its id, or `null` |
+| | `findOne(filter)` | Returns the first row that matches, or `null` |
+| | `findMany(filter, { sort, limit, cursor })` | Returns the matching rows, sorted, one page at a time |
+| | `count(filter)` | Returns the number of matching rows |
+| | `exists(filter)` | Returns `true` if at least one row matches |
+| Create | `createOne(data)` | Inserts one row and returns it |
+| | `createMany([data])` | Inserts several rows and returns them |
+| | `findOrCreate(filter, data)` | Returns the matching row, or creates it if there is none |
+| | `upsert(uniqueKey, data)` | Inserts the row, or updates it if the key already exists, and returns it |
+| Update | `updateById(id, data)` | Updates one row by id and returns the new version, or `null` |
+| | `updateOne(filter, data)` | Updates only one matching row and returns the new version, or `null` |
+| | `updateMany(filter, data)` | Updates all matching rows and returns how many changed |
+| Delete | `deleteById(id)` | Deletes one row by id and returns it, or `null` |
+| | `deleteOne(filter)` | Deletes only one matching row and returns it, or `null` |
+| | `deleteMany(filter)` | Deletes all matching rows and returns how many were deleted |
+
+- A filter only says "this column equals this value". A read it can't express (a join, a count from another table, a search) gets its own name, `find<What it finds>`: `findPostSummaries(…)`.
+- `findMany` pages with a cursor, never an offset: the next page starts after the last row seen.
+- `updateMany` and `deleteMany` refuse an empty filter, so they never change the whole table.
+- `findOrCreate` and `upsert` rely on a unique key in the database, so two requests at the same time never create two rows.
+
 ## Database
 
 - One table per `.db-schema` file. Columns several tables share (the id, timestamps) come from one common file: a table lists them by name, never retypes them.
