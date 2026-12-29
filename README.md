@@ -20,7 +20,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
 1. Install it, pinned to a tag (it brings dependency-cruiser; the app has `typescript` 7.1+ and `@biomejs/biome`):
 
    ```sh
-   pnpm add -D github:lcsaloonn/MyCi#v1.1.0
+   pnpm add -D github:lcsaloonn/MyCi#v1.2.0
    ```
 
 2. Extend the Biome config in `biome.jsonc`:
@@ -51,7 +51,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
    on: [push, pull_request]
    jobs:
      check:
-       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.1.0
+       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.2.0
    ```
 
    It runs `biome ci .`, `check-structure`, then the app's `typecheck`, `test` and `build` scripts when they exist.
@@ -63,7 +63,7 @@ A file that must break a rule says so in a comment that names the rule and why: 
 ## Change a rule
 
 1. Edit the rule in `claude/`, then the check that enforces it: the extension in `extensions.cjs` (then `pnpm build`), the zone paths in `scripts/build-biome.mjs`, or the folder and isolation rules in `dependency-cruiser.cjs`.
-2. Commit, and tag a new version (`v1.2.0`).
+2. Commit, and tag a new version (`v1.3.0`).
 3. In each app, bump the tag in `package.json` and in the workflow, then `pnpm install` (it refreshes the Claude rules).
 
 Tested with Biome 2.6.10, dependency-cruiser 18.9 and TypeScript 7.1.
