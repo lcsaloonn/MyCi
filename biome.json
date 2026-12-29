@@ -108,7 +108,7 @@
 						"useFilenamingConvention": {
 							"level": "error",
 							"options": {
-								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component|context)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|query|mutation|store|service|schema|middleware|client|repository|db|db-schema|config|helper|type|constant|error)[.]ts)"
+								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component|context)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|query|mutation|store|service|schema|config|helper|type|constant|error|middleware|repository|client|db|db-schema)[.]ts)"
 							}
 						}
 					}
@@ -370,10 +370,46 @@
 			}
 		},
 		{
-			"includes": [
-				"apps/web*/src/**/*.query.ts",
-				"apps/web*/src/**/*.mutation.ts"
-			],
+			"includes": ["apps/web*/src/**/*.query.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"pg",
+											"mysql2",
+											"mysql2/**",
+											"mongodb",
+											"mongoose",
+											"knex",
+											"typeorm",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"@prisma/client"
+										],
+										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
+									},
+									{
+										"group": ["@aws-sdk/**"],
+										"message": "Cloud SDK: only in .client, .repository and .db"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/web*/src/**/*.mutation.ts"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -555,6 +591,55 @@
 		},
 		{
 			"includes": [
+				"apps/api*/src/**/*.client.ts",
+				"services/*/src/**/*.client.ts",
+				"packages/db/src/**/*.client.ts"
+			],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"react",
+											"react/**",
+											"react-dom",
+											"react-dom/**",
+											"@tanstack/**"
+										],
+										"message": "Frontend library: not in the backend nor in the shared package"
+									},
+									{
+										"group": ["@chakra-ui/**"],
+										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+									},
+									{
+										"group": [
+											"pg",
+											"mysql2",
+											"mysql2/**",
+											"mongodb",
+											"mongoose",
+											"knex",
+											"typeorm",
+											"drizzle-orm",
+											"drizzle-orm/**",
+											"@prisma/client"
+										],
+										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": [
 				"apps/api*/src/**/*.db.ts",
 				"services/*/src/**/*.db.ts",
 				"packages/db/src/**/*.db.ts"
@@ -617,55 +702,6 @@
 									{
 										"group": ["@aws-sdk/**"],
 										"message": "Cloud SDK: only in .client, .repository and .db"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"apps/api*/src/**/*.client.ts",
-				"services/*/src/**/*.client.ts",
-				"packages/db/src/**/*.client.ts"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"react",
-											"react/**",
-											"react-dom",
-											"react-dom/**",
-											"@tanstack/**"
-										],
-										"message": "Frontend library: not in the backend nor in the shared package"
-									},
-									{
-										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
-									},
-									{
-										"group": [
-											"pg",
-											"mysql2",
-											"mysql2/**",
-											"mongodb",
-											"mongoose",
-											"knex",
-											"typeorm",
-											"drizzle-orm",
-											"drizzle-orm/**",
-											"@prisma/client"
-										],
-										"message": "ORM and database drivers: only in .repository, .db and .db-schema"
 									}
 								]
 							}

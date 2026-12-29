@@ -1,180 +1,109 @@
-// Where each file goes and which project files it may import: see ARCHITECTURE.md.
+// Where each file goes and which project files it may import: see claude/architecture/.
 // biome.json checks the rest: file names, libraries, and the code inside files.
+// The extensions (where they go, what they import) come from extensions.cjs.
 // Run it with check-structure.mjs, once per app, service and package.
+
+const { existsSync, readdirSync, readFileSync } = require("node:fs");
+const {
+	LIBRARIES,
+	ROUTE_FILES,
+	ZONES: EXTENSIONS,
+	NEUTRAL,
+} = require("./extensions.cjs");
 
 // ---------------------------------------------------------------- Tools
 const suffix = (names) => `[.](${names.join("|")})[.]tsx?$`;
 const CODE = "[.][cm]?[jt]sx?$"; // CSS, images and JSON stay importable
 const TESTS = "(^|/)__test__/";
 const EXEMPT = "[.](d|gen)[.]ts$";
-const NEUTRAL = ["type", "constant", "contract", "error"];
-const TYPES = ["type", "constant", "error"]; // .contract lives in the shared package only
 
 // The one type-only import across zones: a frontend gets the API's AppType.
 const APP_TYPE = "^apps/api[^/]*/src/app[.]ts$";
 const ROUTES = "^apps/web[^/]*/src/routes/";
 const ROUTE_TREE = "^apps/web[^/]*/src/routeTree[.]gen[.]ts$";
-const ROUTE_IMPORTS = ["view", "layout", "query", "schema"];
+const ROUTE_IMPORTS = ROUTE_FILES.canImport;
 const ORM = [
-	"pg",
-	"mysql2",
-	"mongodb",
-	"mongoose",
-	"knex",
-	"typeorm",
-	"drizzle-orm",
-	"@prisma/client",
+	...new Set(LIBRARIES.orm.packages.map((name) => name.replace("/**", ""))),
 ];
 
 // ---------------------------------------------------------------- Can import
-const WEB = {
-	layout: ["component", "hook", "query", "mutation", "context"],
-	view: ["component", "hook", "query", "mutation", "context"],
-	component: ["component", "hook", "query", "mutation", "context", "helper"],
-	context: ["hook", "store", "helper"],
-	hook: ["hook", "query", "mutation", "store", "context", "schema", "helper"],
-	query: ["query", "service", "helper"],
-	mutation: ["query", "service", "helper"],
-	store: ["helper"],
-	service: ["service", "schema", "config", "helper"],
-	schema: ["schema"],
-	config: ["helper"],
-	helper: ["helper"],
-};
-
-const BACKEND = {
-	service: ["service", "repository", "client", "config", "helper"],
-	repository: ["repository", "db-schema", "helper"],
-	client: ["config", "helper"],
-	db: ["db-schema", "config"],
-	"db-schema": ["db-schema"],
-	schema: ["schema"],
-	config: ["helper"],
-	helper: ["helper"],
-};
-
-const API = {
-	route: ["controller", "middleware", "schema"],
-	controller: ["service"],
-	middleware: ["service", "client", "schema", "config", "helper"],
-	...BACKEND,
-};
-
-// A package for one kind of app: the frontend and backend rows together.
-const merge = (a, b) =>
+// Each zone's extensions and what they may import (.type and co. have their own rule).
+const layersOf = (zone) =>
 	Object.fromEntries(
-		[...new Set([...Object.keys(a), ...Object.keys(b)])].map((role) => [
-			role,
-			[...new Set([...(a[role] ?? []), ...(b[role] ?? [])])],
-		]),
+		Object.entries(EXTENSIONS[zone])
+			.filter(([, entry]) => !entry.neutral)
+			.map(([role, entry]) => [role, entry.canImport]),
 	);
-const OTHER = merge(WEB, API);
 
 // ---------------------------------------------------------------- Where each file goes
-const folders = (map) =>
-	Object.entries(map).map(([dir, roles]) => `${dir}/.*${suffix(roles)}`);
-const flat = (roles) => `[^/]+${suffix([...roles, ...TYPES])}`;
+// folder → the extensions it holds, for the extensions that pass `keep`
+const byFolder = (zone, keep = () => true) => {
+	const map = {};
+	for (const [role, entry] of Object.entries(EXTENSIONS[zone])) {
+		for (const folder of entry.folders ?? []) {
+			if (keep(entry, folder)) {
+				map[folder] = [...(map[folder] ?? []), role];
+			}
+		}
+	}
+	return map;
+};
+const pattern = (folder) => folder.replace(/<[^>]+>/g, "[^/]+");
+const folders = (map, rename = (folder) => folder) =>
+	Object.entries(map).map(
+		([folder, roles]) => `${pattern(rename(folder))}/.*${suffix(roles)}`,
+	);
+const flat = (zone) =>
+	`[^/]+${suffix(Object.keys(EXTENSIONS[zone]).filter((role) => role !== "contract"))}`;
 
-const UI_FOLDERS = {
-	components: ["component", "hook", "helper", ...TYPES],
-	hooks: ["hook"],
-	helpers: ["helper"],
-	types: TYPES,
-};
-const FEATURE_FOLDERS = {
-	...UI_FOLDERS,
-	state: ["store", "context"],
-	schemas: ["schema"],
-};
-const { components, ...FEATURE_REST } = FEATURE_FOLDERS;
-const WEB_SHARED_FOLDERS = {
-	"components/(app|composite|ui)/[^/]+": components,
-	...FEATURE_REST,
-	layouts: ["layout"],
-	services: ["service"],
-	"queries/[^/]+/queries": ["query"],
-	"queries/[^/]+/mutations": ["mutation"],
-	config: ["config"],
-};
 const GROUP = "features/[^/]+/";
+const inScope = (scope) => (entry) => entry.scope === scope;
+// In the app's shared/, a component folder sits in app/, composite/ or ui/.
+const sharedFolder = (folder) =>
+	folder === "components" ? "components/(app|composite|ui)/[^/]+" : folder;
+const apiShared = (_entry, folder) => folder.startsWith("shared/");
+const TYPES = NEUTRAL.filter((role) => role !== "contract");
 
 const PLACES = {
 	web: [
 		"(main|app|router)[.]tsx?$",
 		"routeTree[.]gen[.]ts$",
 		"routes/.*[.]tsx?$",
-		...folders({ views: ["view"] }).map((p) => GROUP + p),
-		...folders(FEATURE_FOLDERS).map(
+		...folders(byFolder("web", inScope("group"))).map((p) => GROUP + p),
+		...folders(byFolder("web", inScope("feature"))).map(
 			(p) => `${GROUP}(features/[^/]+|shared)/${p}`,
 		),
-		...folders(WEB_SHARED_FOLDERS).map((p) => `shared/${p}`),
+		...folders(byFolder("web", inScope("feature")), sharedFolder).map(
+			(p) => `shared/${p}`,
+		),
+		...folders(byFolder("web", inScope("app"))).map((p) => `shared/${p}`),
 	],
 	api: [
 		"(main|app|router|server)[.]ts$",
-		`modules/[^/]+/${flat(["route", "controller", "middleware", "service", "repository", "client", "schema", "db-schema", "helper"])}`,
-		...folders({
-			middlewares: ["middleware"],
-			clients: ["client"],
-			repositories: ["repository"],
-			db: ["db"],
-			config: ["config"],
-			helpers: ["helper"],
-			types: TYPES,
-		}).map((p) => `shared/${p}`),
+		`modules/[^/]+/[^/]+${suffix(byFolder("api").module)}`,
+		...folders(byFolder("api", apiShared)),
 	],
-	services: [
-		"(main|server)[.]ts$",
-		flat([
-			"handler",
-			"service",
-			"repository",
-			"client",
-			"db",
-			"db-schema",
-			"schema",
-			"config",
-			"helper",
-		]),
-	],
-	ui: folders(UI_FOLDERS),
+	services: ["(main|server)[.]ts$", flat("services")],
+	ui: folders(byFolder("ui")),
 	shared: [
-		...folders({ helpers: ["helper"], types: TYPES }),
+		`helpers/.*${suffix(["helper"])}`,
+		`types/.*${suffix(TYPES)}`,
 		`types/contracts/[^/]+/.*${suffix(["contract", ...TYPES])}`,
 	],
-	db: [flat(["db", "db-schema", "config"])],
-	other: [flat(Object.keys(OTHER))],
+	db: [flat("db")],
+	other: [flat("other")],
 };
 
 // ---------------------------------------------------------------- Zones
 // deny: the packages the zone may not use (null: any its package.json declares)
 const ZONES = {
-	web: { root: "^apps/web[^/]*/src/", layers: WEB, deny: "^packages/db/" },
-	api: { root: "^apps/api[^/]*/src/", layers: API, deny: "^packages/ui/" },
-	services: {
-		root: "^services/[^/]+/src/",
-		layers: { handler: ["service", "schema"], ...BACKEND },
-		deny: "^packages/ui/",
-	},
-	ui: {
-		root: "^packages/ui/src/",
-		layers: WEB,
-		deny: "^packages/(?!ui/|shared/)",
-	},
-	db: {
-		root: "^packages/db/src/",
-		layers: BACKEND,
-		deny: "^packages/(?!db/|shared/)",
-	},
-	shared: {
-		root: "^packages/shared/src/",
-		layers: { helper: ["helper"] },
-		deny: "^packages/(?!shared/)",
-	},
-	other: {
-		root: "^packages/(?!(shared|db|ui)/)[^/]+/src/",
-		layers: OTHER,
-		deny: null,
-	},
+	web: { root: "^apps/web[^/]*/src/", deny: "^packages/db/" },
+	api: { root: "^apps/api[^/]*/src/", deny: "^packages/ui/" },
+	services: { root: "^services/[^/]+/src/", deny: "^packages/ui/" },
+	ui: { root: "^packages/ui/src/", deny: "^packages/(?!ui/|shared/)" },
+	db: { root: "^packages/db/src/", deny: "^packages/(?!db/|shared/)" },
+	shared: { root: "^packages/shared/src/", deny: "^packages/(?!shared/)" },
+	other: { root: "^packages/(?!(shared|db|ui)/)[^/]+/src/", deny: null },
 };
 
 const rule = (name, comment, from, to) => ({
@@ -200,31 +129,31 @@ const layerRules = (zone, root, layers) =>
 		),
 	);
 
-const zoneRules = Object.entries(ZONES).flatMap(
-	([zone, { root, layers, deny }]) => {
-		const misplaced = {
-			path: `${root}.*${CODE}`,
-			pathNot: [...PLACES[zone].map((p) => root + p), TESTS, EXEMPT],
-		};
-		const where = "Wrong folder or unknown role: see ARCHITECTURE.md";
-		return [
-			...layerRules(zone, root, layers),
-			rule(`${zone}-place`, where, misplaced, {}),
-			rule(`${zone}-place-imported`, where, {}, misplaced),
-			rule(`${zone}-place-orphan`, where, { ...misplaced, orphan: true }, {}),
-			...(deny
-				? [
-						rule(
-							`${zone}-packages`,
-							"A package this zone may not use: see the packages table",
-							{ path: root },
-							{ path: deny },
-						),
-					]
-				: []),
-		];
-	},
-);
+const zoneRules = Object.entries(ZONES).flatMap(([zone, { root, deny }]) => {
+	const layers = layersOf(zone);
+	const misplaced = {
+		path: `${root}.*${CODE}`,
+		pathNot: [...PLACES[zone].map((p) => root + p), TESTS, EXEMPT],
+	};
+	const where =
+		"Wrong folder or unknown role: see .claude/rules/myci/architecture/";
+	return [
+		...layerRules(zone, root, layers),
+		rule(`${zone}-place`, where, misplaced, {}),
+		rule(`${zone}-place-imported`, where, {}, misplaced),
+		rule(`${zone}-place-orphan`, where, { ...misplaced, orphan: true }, {}),
+		...(deny
+			? [
+					rule(
+						`${zone}-packages`,
+						"A package this zone may not use: see the packages table",
+						{ path: root },
+						{ path: deny },
+					),
+				]
+			: []),
+	];
+});
 
 // A component folder: everything in it but its .component and neutral files is private.
 const COMPONENT_DIR =
@@ -234,6 +163,46 @@ const PRIVATE = {
 	pathNot: suffix(["component", ...NEUTRAL]),
 };
 const NEUTRAL_FROM = { path: suffix(NEUTRAL), pathNot: ROUTES };
+
+// ---------------------------------------------------------------- Ignores
+// A file skips one rule with a comment that names it and says why:
+//   // myci-ignore web-component: shown on every page, it loads its own count
+// ponytail: the whole file skips that rule; per-import ignores if a file ever needs them.
+const IGNORE = /\/\/[ \t]*myci-ignore[ \t]+([\w-]+):[ \t]*\S/g; // the reason is on the same line
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// rule name → the files that skip it (paths from the app's root, as dependency-cruiser sees them)
+const findIgnores = () => {
+	const ignores = {};
+	const sources = ["apps", "services", "packages"]
+		.filter((top) => existsSync(top))
+		.flatMap((top) => readdirSync(top).map((name) => `${top}/${name}/src`))
+		.filter((src) => existsSync(src));
+	for (const src of sources) {
+		for (const name of readdirSync(src, { recursive: true })) {
+			const file = `${src}/${name.replaceAll("\\", "/")}`;
+			if (!new RegExp(CODE).test(file)) {
+				continue;
+			}
+			for (const [, rule] of readFileSync(file, "utf8").matchAll(IGNORE)) {
+				ignores[rule] = [...(ignores[rule] ?? []), `^${escape(file)}$`];
+			}
+		}
+	}
+	return ignores;
+};
+
+const IGNORES = findIgnores();
+const withIgnores = (rule) =>
+	IGNORES[rule.name]
+		? {
+				...rule,
+				from: {
+					...rule.from,
+					pathNot: [rule.from.pathNot ?? [], IGNORES[rule.name]].flat(),
+				},
+			}
+		: rule;
 
 module.exports = {
 	forbidden: [
@@ -382,7 +351,7 @@ module.exports = {
 				dependencyTypesNot: ["type-only"],
 			},
 		),
-	],
+	].map(withIgnores),
 	options: {
 		doNotFollow: { path: "node_modules" },
 		// Only src/ is checked: tool configs, scripts and migrations stay out.

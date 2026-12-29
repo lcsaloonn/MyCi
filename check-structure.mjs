@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks where files go and what they import (ARCHITECTURE.md), with dependency-cruiser.
+// Checks where files go and what they import (claude/architecture/), with dependency-cruiser.
 // One run per app, service and package: each has its own "@/" alias in its tsconfig.json.
 // Each run follows no other zone, so one zone's alias never resolves another zone's imports.
 import { execFileSync } from "node:child_process";

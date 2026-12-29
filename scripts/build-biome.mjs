@@ -1,116 +1,39 @@
-// Builds biome.json from the tables below: edit the tables, then run `pnpm build`.
+// Builds biome.json from extensions.cjs (every extension: names, tests, libraries,
+// fetch, env) and the zone paths below. Run `pnpm build` after changing either.
 // What Biome checks here: file names, libraries by role, fetch, process.env,
-// barrels and cycles. ARCHITECTURE.md is the reference for every rule.
+// barrels and cycles. claude/architecture/ is the reference for every rule.
 import { writeFileSync } from "node:fs";
+import extensions from "../extensions.cjs";
+
+const { LIBRARIES, FAMILIES, ZONES: EXTENSIONS } = extensions;
 
 const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*"; // kebab-case
 const SRC = ["apps/*/src/**", "services/*/src/**", "packages/*/src/**"];
 const TESTS = "**/__test__/**";
-const JSX_ROLES = ["component", "view", "layout", "context"];
 
 // ------------------------------------------------------------- File names
 // Later zones win over earlier ones, so the catch-all for packages comes first.
 const ZONES = [
+	{ zone: "other", where: ["packages/*/src/**"] },
 	{
-		where: ["packages/*/src/**"],
-		roles: [
-			"component",
-			"context",
-			"hook",
-			"query",
-			"mutation",
-			"store",
-			"service",
-			"schema",
-			"middleware",
-			"client",
-			"repository",
-			"db",
-			"db-schema",
-			"config",
-			"helper",
-			"type",
-			"constant",
-			"error",
-		],
-		tested: ["service", "helper"],
-	},
-	{
+		zone: "web",
 		where: ["apps/web*/src/**"],
 		skip: ["apps/web*/src/routes/**"],
 		entries: "(?:main|app|router)[.]tsx?",
-		roles: [
-			...JSX_ROLES,
-			"hook",
-			"query",
-			"mutation",
-			"store",
-			"service",
-			"schema",
-			"config",
-			"helper",
-			"type",
-			"constant",
-			"error",
-		],
-		tested: ["helper"],
 	},
 	{
+		zone: "api",
 		where: ["apps/api*/src/**"],
 		entries: "(?:main|app|router|server)[.]ts",
-		roles: [
-			"route",
-			"controller",
-			"middleware",
-			"service",
-			"repository",
-			"client",
-			"db",
-			"db-schema",
-			"schema",
-			"config",
-			"helper",
-			"type",
-			"constant",
-			"error",
-		],
-		tested: ["service", "helper"],
 	},
 	{
+		zone: "services",
 		where: ["services/*/src/**"],
 		entries: "(?:main|server)[.]ts",
-		roles: [
-			"handler",
-			"service",
-			"repository",
-			"client",
-			"db",
-			"db-schema",
-			"schema",
-			"config",
-			"helper",
-			"type",
-			"constant",
-			"error",
-		],
-		tested: ["service", "helper"],
 	},
-	{
-		where: ["packages/shared/src/**"],
-		contracts: true,
-		roles: ["helper", "type", "constant", "error"],
-		tested: ["helper"],
-	},
-	{
-		where: ["packages/db/src/**"],
-		roles: ["db", "db-schema", "config", "type", "constant", "error"],
-		tested: [],
-	},
-	{
-		where: ["packages/ui/src/**"],
-		roles: ["component", "hook", "helper", "type", "constant", "error"],
-		tested: ["helper"],
-	},
+	{ zone: "shared", where: ["packages/shared/src/**"] },
+	{ zone: "db", where: ["packages/db/src/**"] },
+	{ zone: "ui", where: ["packages/ui/src/**"] },
 ];
 
 const oneOf = (parts) => `(?:${parts.filter(Boolean).join("|")})`;
@@ -128,26 +51,26 @@ const fileNameRule = (includes, match) => ({
 	},
 });
 
-const zoneFileNames = ({
-	where,
-	skip = [],
-	entries,
-	contracts,
-	roles,
-	tested,
-}) => {
+const zoneFileNames = ({ zone, where, skip = [], entries }) => {
+	const all = Object.entries(EXTENSIONS[zone]);
+	const roles = (keep) =>
+		all
+			.filter(([role, entry]) => role !== "contract" && keep(entry))
+			.map(([role]) => role);
 	const match = oneOf([
 		entries,
 		named(
-			roles.filter((role) => JSX_ROLES.includes(role)),
+			roles((entry) => entry.jsx),
 			"tsx",
 		),
 		named(
-			roles.filter((role) => !JSX_ROLES.includes(role)),
+			roles((entry) => !entry.jsx),
 			"ts",
 		),
-		contracts && `${NAME}-(?:request|response)[.]contract[.]ts`,
+		"contract" in EXTENSIONS[zone] &&
+			`${NAME}-(?:request|response)[.]contract[.]ts`,
 	]);
+	const tested = roles((entry) => entry.tested);
 	const excluded = skip.map((path) => `!${path}`);
 	if (tested.length === 0) {
 		return [fileNameRule([...where, ...excluded], match)]; // a test fails the zone's names
@@ -168,102 +91,70 @@ const FILE_NAMES = [
 ];
 
 // ------------------------------------------------------------- Libraries by role
-const LIBRARIES = {
-	orm: {
-		group: [
-			"pg",
-			"mysql2",
-			"mysql2/**",
-			"mongodb",
-			"mongoose",
-			"knex",
-			"typeorm",
-			"drizzle-orm",
-			"drizzle-orm/**",
-			"@prisma/client",
-		],
-		message:
-			"ORM and database drivers: only in .repository, .db and .db-schema",
-	},
-	sdk: {
-		group: ["@aws-sdk/**"],
-		message: "Cloud SDK: only in .client, .repository and .db",
-	},
-	ui: {
-		group: ["@chakra-ui/**"],
-		message: "The UI library: only in shared/components/ui/ and packages/ui",
-	},
-	frontend: {
-		group: ["react", "react/**", "react-dom", "react-dom/**", "@tanstack/**"],
-		message: "Frontend library: not in the backend nor in the shared package",
-	},
-};
+const WEB_ROOTS = ["apps/web*/src"];
+const BACKEND_ROOTS = ["apps/api*/src", "services/*/src", "packages/db/src"];
+const inRoots = (roots, role) => roots.map((root) => `${root}/**/*.${role}.ts`);
 
-const TANSTACK_QUERY = {
-	"@tanstack/react-query": {
-		importNames: [
-			"useQuery",
-			"useQueries",
-			"useSuspenseQuery",
-			"useSuspenseQueries",
-			"useInfiniteQuery",
-			"useSuspenseInfiniteQuery",
-			"useMutation",
-			"queryOptions",
-			"infiniteQueryOptions",
-		],
-		message: "TanStack Query: only in .query and .mutation",
-	},
-};
+// Each extension that may use a restricted library lifts it from its family's base list.
+const roleLibraryRules = (family, roots, base) =>
+	Object.entries(family)
+		.filter(([, entry]) => entry.libraries)
+		.map(([role, entry]) => ({
+			includes: inRoots(roots, role),
+			forbid: base.filter((library) => !entry.libraries.includes(library)),
+		}));
 
-const BACKEND = ["apps/api*/src", "services/*/src", "packages/db/src"];
-const backendRole = (role) => BACKEND.map((root) => `${root}/**/*.${role}.ts`);
+const WEB_BASE = ["orm", "sdk", "ui", "tanstack-query"];
+const BACKEND_BASE = ["frontend", "ui", "orm", "sdk"];
 
 // Later rules win, so each one lists everything its files may not import.
 const LIBRARY_RULES = [
-	{
-		includes: ["apps/web*/src/**", "packages/ui/src/**"],
-		forbid: ["orm", "sdk", "ui"],
-		tanstackQuery: true,
-	},
-	{
-		includes: ["apps/web*/src/**/*.query.ts", "apps/web*/src/**/*.mutation.ts"],
-		forbid: ["orm", "sdk", "ui"],
-	},
+	{ includes: ["apps/web*/src/**", "packages/ui/src/**"], forbid: WEB_BASE },
+	...roleLibraryRules(FAMILIES.web, WEB_ROOTS, WEB_BASE),
 	{
 		includes: ["apps/web*/src/shared/components/ui/**", "packages/ui/src/**"],
-		forbid: ["orm", "sdk"],
-		tanstackQuery: true,
+		forbid: WEB_BASE.filter((library) => library !== "ui"),
 	},
 	{
 		includes: [
-			...BACKEND.map((root) => `${root}/**`),
+			...BACKEND_ROOTS.map((root) => `${root}/**`),
 			"packages/shared/src/**",
 		],
-		forbid: ["frontend", "ui", "orm", "sdk"],
+		forbid: BACKEND_BASE,
 	},
-	{ includes: backendRole("repository"), forbid: ["frontend", "ui"] },
-	{ includes: backendRole("db"), forbid: ["frontend", "ui"] },
-	{ includes: backendRole("db-schema"), forbid: ["frontend", "ui", "sdk"] },
-	{ includes: backendRole("client"), forbid: ["frontend", "ui", "orm"] },
+	...roleLibraryRules(FAMILIES.backend, BACKEND_ROOTS, BACKEND_BASE),
 ];
 
-const libraryRule = ({ includes, forbid, tanstackQuery }) => ({
-	includes,
-	linter: {
-		rules: {
-			style: {
-				noRestrictedImports: {
-					level: "error",
-					options: {
-						patterns: forbid.map((name) => LIBRARIES[name]),
-						...(tanstackQuery ? { paths: TANSTACK_QUERY } : {}),
+const libraryRule = ({ includes, forbid }) => {
+	const listed = forbid.map((name) => LIBRARIES[name]);
+	const patterns = listed
+		.filter((library) => library.packages)
+		.map(({ packages, message }) => ({ group: packages, message }));
+	const paths = Object.fromEntries(
+		listed
+			.filter((library) => library.imports)
+			.map((library) => [
+				library.package,
+				{ importNames: library.imports, message: library.message },
+			]),
+	);
+	return {
+		includes,
+		linter: {
+			rules: {
+				style: {
+					noRestrictedImports: {
+						level: "error",
+						options: {
+							patterns,
+							...(Object.keys(paths).length > 0 ? { paths } : {}),
+						},
 					},
 				},
 			},
 		},
-	},
-});
+	};
+};
 
 // ------------------------------------------------------------- Code inside files
 const IN_SRC = {
@@ -288,16 +179,33 @@ const IN_SRC = {
 	},
 };
 
+const flagged = (family, flag) =>
+	Object.entries(family)
+		.filter(([, entry]) => entry[flag])
+		.map(([role]) => role);
+const envRoles = [
+	...new Set(
+		Object.values(FAMILIES).flatMap((family) => flagged(family, "env")),
+	),
+];
+const BACKEND_AND_PACKAGES = [
+	"apps/api*/src",
+	"services/*/src",
+	"packages/*/src",
+];
+
 const ALLOWED = [
 	{
-		includes: ["**/src/**/*.config.ts"],
+		includes: envRoles.map((role) => `**/src/**/*.${role}.ts`),
 		linter: { rules: { style: { noProcessEnv: "off" } } },
 	},
 	{
 		includes: [
-			"apps/web*/src/**/*.service.ts",
-			...["apps/api*/src", "services/*/src", "packages/*/src"].map(
-				(root) => `${root}/**/*.client.ts`,
+			...flagged(FAMILIES.web, "fetch").flatMap((role) =>
+				inRoots(WEB_ROOTS, role),
+			),
+			...flagged(FAMILIES.backend, "fetch").flatMap((role) =>
+				inRoots(BACKEND_AND_PACKAGES, role),
 			),
 			TESTS,
 		],
