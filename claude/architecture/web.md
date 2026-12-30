@@ -1,7 +1,10 @@
 ---
+
 paths:
-  - "apps/web*/**"
-  - "packages/ui/**"
+
+- "apps/web*/**"
+- "packages/ui/**"
+
 ---
 
 # React app (`apps/web`)
@@ -53,35 +56,41 @@ Create a folder only when it has a file.
 
 <!-- extensions:web -->
 
-| Extension | Role | Folder | Can import |
-| --- | --- | --- | --- |
-| files in `routes/` | URL, access check, data preloading, page to show | `routes/` | view, layout, query, schema |
-| `.component` | UI element | `components/` | component, hook, context, helper |
-| `.view` | Assembles a page | the group's `views/` | component, hook, query, mutation, context |
-| `.layout` | Page frame, keeps the app consistent | `shared/layouts/` | component, hook, context |
-| `.context` | State shared through React Context, exports named `XxxContext` | `state/` | hook, store, helper |
-| `.hook` | React logic, no direct API call | `hooks/`, or its component's folder | hook, query, mutation, store, context, schema, helper |
-| `.query` | Reads server data with TanStack Query | `shared/queries/<resource>/queries/` | query, service, helper |
-| `.mutation` | Changes server data with TanStack Query | `shared/queries/<resource>/mutations/` | query, service, helper |
-| `.store` | Global UI state | `state/` | helper |
-| `.service` | Calls the API | `shared/services/` | service, schema, config, helper |
-| `.schema` | Validates forms and search params | `schemas/` | schema |
-| `.config` | Environment variables | `shared/config/` | helper |
-| `.helper` | Pure functions | `helpers/`, or its component's folder | helper |
+| Extension          | Role                                                           | Folder                                 | Can import                                            |
+| ------------------ | -------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------- |
+| files in `routes/` | URL, access check, data preloading, page to show               | `routes/`                              | view, layout, query, schema                           |
+| `.component`       | UI element                                                     | `components/`                          | component, hook, context, helper                      |
+| `.view`            | Assembles a page                                               | the group's `views/`                   | component, hook, query, mutation, context             |
+| `.layout`          | Page frame, keeps the app consistent                           | `shared/layouts/`                      | component, hook, context                              |
+| `.context`         | State shared through React Context, exports named `XxxContext` | `state/`                               | hook, store, helper                                   |
+| `.hook`            | React logic, no direct API call                                | `hooks/`, or its component's folder    | hook, query, mutation, store, context, schema, helper |
+| `.query`           | Reads server data with TanStack Query                          | `shared/queries/<resource>/queries/`   | query, service, helper                                |
+| `.mutation`        | Changes server data with TanStack Query                        | `shared/queries/<resource>/mutations/` | query, service, helper                                |
+| `.store`           | Global UI state                                                | `state/`                               | helper                                                |
+| `.service`         | Calls the API                                                  | `shared/services/`                     | service, schema, config, helper                       |
+| `.schema`          | Validates forms and search params                              | `schemas/`                             | schema                                                |
+| `.config`          | Environment variables                                          | `shared/config/`                       | helper                                                |
+| `.helper`          | Pure functions                                                 | `helpers/`, or its component's folder  | helper                                                |
 
 <!-- /extensions -->
 
-**Groups and features**
+**Pages**
 
-- A group never imports another group. What two groups need goes in `src/shared/`.
-- A feature uses only its own files and its group's `shared/`. The group's views can use all its features.
-- Every layout is in `src/shared/layouts/`, so the whole app keeps one frame.
-- A component gets its own folder when it has companion files (hook, helper, type). In `src/shared/components/` it always has one. Outside its folder, only its `.component`, `.type`, `.constant` and `.error` can be imported.
+- A page goes: route → (layout) → view → component → sub-components.
+- Only a view calls queries and mutations. It passes the results down as props.
 
-**Shared components**
+**Features**
 
-- Each shared component sits under `shared/components/app/`, `composite/` or `ui/`, and imports go downward only: app → composite → ui.
-- Only `ui/` imports the UI library. Its primitives (`Box`, `Stack`, `Text`…) are redeclared as constants in a `.component` (`export const Box = LibraryBox`), never re-exported with `export { Box } from`, which counts as a barrel.
+- A feature never imports another feature, and a group never imports another group.
+- What several features of one group use goes in the group's `shared/`. What several groups use goes in `src/shared/`.
+- A group's views can use all its features.
+
+**Components**
+
+- A component with companion files (sub-components, hook, helper, type) gets its own folder. In `src/shared/components/` it always has one.
+- Outside its folder, only its `.component`, `.type`, `.constant` and `.error` can be imported.
+- `src/shared/components/` has `app/`, `composite/` and `ui/`. Imports go downward only: app → composite → ui.
+- Only `ui/` imports the UI library. It redeclares the primitives (`export const Box = LibraryBox`), never re-exports them: that counts as a barrel.
 
 **Routes**
 
@@ -90,13 +99,6 @@ Create a folder only when it has a file.
 - A route can combine several groups.
 - No file or folder in `routes/` starts with `-`.
 - A view never imports a route. It reads params with `getRouteApi()`.
-
-**Data**
-
-- The whole data layer is in `src/shared/`, by API resource: a mutation often refreshes what several groups show.
-- Only a view calls queries and mutations. It passes the results down as props.
-- Server data stays in TanStack Query. A store holds only UI state.
-- A mutation can import a query to refresh its cache. A query never imports a mutation.
 
 **Rules no tool checks**
 

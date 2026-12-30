@@ -1,6 +1,6 @@
 {
 	"name": "@lcsaloonn/myci",
-	"version": "2.0.0",
+	"version": "1.0.0",
 	"private": true,
 	"description": "The CI of my apps: the file architecture rules, the Biome and dependency-cruiser checks that enforce them, and the Claude Code rules",
 	"type": "module",
@@ -21,12 +21,18 @@
 		"extensions.cjs"
 	],
 	"scripts": {
-		"build": "node scripts/build-biome.mjs && node scripts/build-docs.mjs && npx -y @biomejs/biome@2.6.10 format --write biome.json"
+		"build": "node scripts/build-biome.mjs && node scripts/build-docs.mjs && biome format --write biome.json claude/",
+		"test": "node test/run.mjs"
 	},
 	"dependencies": {
 		"dependency-cruiser": "^18.9.1"
 	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"typescript": "^7.1.2"
+	},
 	"peerDependencies": {
+		"@biomejs/biome": "~2.6.10",
 		"typescript": ">=7.1"
 	}
 }

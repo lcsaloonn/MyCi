@@ -1,21 +1,37 @@
 # MyCi's own check: biome.json and the extension tables of claude/architecture/ are built
-# from extensions.cjs. This fails when someone changed it and forgot `pnpm build`.
+# from extensions.cjs, the repo passes its own Biome config, and the checks still catch
+# what they should on the sample apps in test/.
 name: build
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: npm
+      - run: npm ci
       - run: npm run build
       - name: The built files are committed
         run: git diff --exit-code -- biome.json claude/
-      - name: The dependency-cruiser config loads
-        run: node -e "require('./dependency-cruiser.cjs')"
+      - run: npx biome ci .
+      - run: npm test
+      - name: The tag is the package.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"

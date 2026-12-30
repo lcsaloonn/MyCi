@@ -210,7 +210,7 @@ const BACKEND = {
 	},
 	client: {
 		role: "Calls a lambda, a microservice, an outside service or a cloud SDK",
-		folders: ["module", "shared/clients"],
+		folders: ["lib"],
 		canImport: ["config", "helper"],
 		libraries: ["sdk"],
 		fetch: true,
@@ -249,14 +249,14 @@ const BACKEND = {
 
 const API = {
 	route: {
-		role: "URL and HTTP method, validates and sanitizes the request",
+		role: "URL and HTTP method",
 		folders: ["module"],
-		canImport: ["controller", "middleware", "schema"],
+		canImport: ["controller", "middleware"],
 	},
 	controller: {
-		role: "Calls one service, returns the response",
+		role: "Validates and sanitizes the request, calls one service, returns the response",
 		folders: ["module"],
-		canImport: ["service"],
+		canImport: ["service", "schema"],
 	},
 	middleware: {
 		role: "Authentication, logs, rate limits",
