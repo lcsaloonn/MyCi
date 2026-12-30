@@ -43,13 +43,6 @@ const apiFolder = ({ folders }) =>
 		.join(", ");
 
 const TABLES = {
-	everywhere: () =>
-		table(
-			["Extension", "Role"],
-			Object.entries(ZONES.shared)
-				.filter(([, entry]) => entry.neutral)
-				.map(([role, entry]) => [code(`.${role}`), entry.role]),
-		),
 	web: () =>
 		table(
 			["Extension", "Role", "Folder", "Can import"],
@@ -75,15 +68,6 @@ const TABLES = {
 				code(`.${role}`),
 				entry.role,
 				apiFolder(entry),
-				entry.canImport.join(", "),
-			]),
-		),
-	services: () =>
-		table(
-			["Extension", "Role", "Can import"],
-			own(ZONES.services).map(([role, entry]) => [
-				code(`.${role}`),
-				entry.role,
 				entry.canImport.join(", "),
 			]),
 		),

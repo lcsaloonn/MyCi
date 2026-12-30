@@ -151,7 +151,7 @@ const zoneRules = Object.entries(ZONES).flatMap(([zone, { root, deny }]) => {
 			? [
 					rule(
 						`${zone}-packages`,
-						"A package this zone may not use: see the packages table",
+						"A package this zone may not use",
 						{ path: root },
 						{ path: deny },
 					),
@@ -174,7 +174,7 @@ const NEUTRAL_FROM = { path: suffix(NEUTRAL), pathNot: ROUTES };
 //   // myci-ignore web-component: shown on every page, it loads its own count
 // ponytail: the whole file skips that rule; per-import ignores if a file ever needs them.
 const IGNORE = /\/\/[ \t]*myci-ignore[ \t]+([\w-]+):[ \t]*\S/g; // the reason is on the same line
-const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // rule name → the files that skip it (paths from the app's root, as dependency-cruiser sees them)
 const findIgnores = () => {
@@ -190,7 +190,7 @@ const findIgnores = () => {
 				continue;
 			}
 			for (const [, rule] of readFileSync(file, "utf8").matchAll(IGNORE)) {
-				ignores[rule] = [...(ignores[rule] ?? []), `^${escape(file)}$`];
+				ignores[rule] = [...(ignores[rule] ?? []), `^${escapeRegExp(file)}$`];
 			}
 		}
 	}
@@ -300,8 +300,8 @@ module.exports = {
 		),
 		rule(
 			"app-shared-independent",
-			"An app's src/shared/ never imports its groups or modules",
-			{ path: "^apps/([^/]+)/src/shared/" },
+			"An app's src/shared/ and src/lib/ never import its groups or modules",
+			{ path: "^apps/([^/]+)/src/(?:shared|lib)/" },
 			{ path: "^apps/$1/src/(features|modules)/" },
 		),
 		rule(

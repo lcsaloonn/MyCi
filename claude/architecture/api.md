@@ -1,6 +1,9 @@
 ---
+
 paths:
-  - "apps/api*/**"
+
+- "apps/api*/**"
+
 ---
 
 # API (`apps/api`)
@@ -8,17 +11,18 @@ paths:
 ```
 apps/api/src/
   server.ts
-  app.ts                      opens the database connection for each request
+  app.ts                      authentication, then the database connection, then the router
   router.ts                   assembles the modules
   db/
     connection.db.ts
     user.db-schema.ts         one file per table
     relations.db-schema.ts
+  lib/
+    s3.client.ts              one file per outside service
   modules/
     user/
       user.route.ts
       user.controller.ts
-      user.client.ts
       user.middleware.ts
       user.helper.ts
       user.schema.ts
@@ -29,39 +33,56 @@ apps/api/src/
       repositories/
         user.repository.ts    one file per table
   shared/
-    middlewares/  clients/  repositories/  config/  helpers/  types/
+    middlewares/  repositories/  config/  helpers/  types/
 ```
 
 <!-- extensions:api -->
 
-| Extension | Role | Folder | Can import |
-| --- | --- | --- | --- |
-| `.route` | URL and HTTP method, validates and sanitizes the request | module | controller, middleware, schema |
-| `.controller` | Calls one service, returns the response | module | service |
-| `.middleware` | Authentication, logs, rate limits | module, `shared/middlewares/` | service, client, schema, config, helper |
-| `.service` | Business logic | the module's `services/` | service, repository, client, config, helper |
-| `.repository` | Reads and writes the database, built from the tables | the module's `repositories/`, `shared/repositories/` | repository, db-schema, helper |
-| `.client` | Calls a lambda, a microservice, an outside service or a cloud SDK | module, `shared/clients/` | config, helper |
-| `.db` | Database connection | `db/` | db-schema, config |
-| `.db-schema` | Tables and relations | `db/` | db-schema |
-| `.schema` | Validates input that no contract covers (webhook, queue message, event) | module | schema |
-| `.config` | Environment variables | `shared/config/` | helper |
-| `.helper` | Pure functions | module, `shared/helpers/` | helper |
+| Extension     | Role                                                                         | Folder                                               | Can import                                  |
+| ------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------- |
+| `.route`      | URL and HTTP method                                                          | module                                               | controller, middleware                      |
+| `.controller` | Validates and sanitizes the request, calls one service, returns the response | module                                               | service, schema                             |
+| `.middleware` | Authentication, logs, rate limits                                            | module, `shared/middlewares/`                        | service, client, schema, config, helper     |
+| `.service`    | Business logic                                                               | the module's `services/`                             | service, repository, client, config, helper |
+| `.repository` | Reads and writes the database, built from the tables                         | the module's `repositories/`, `shared/repositories/` | repository, db-schema, helper               |
+| `.client`     | Calls a lambda, a microservice, an outside service or a cloud SDK            | `lib/`                                               | config, helper                              |
+| `.db`         | Database connection                                                          | `db/`                                                | db-schema, config                           |
+| `.db-schema`  | Tables and relations                                                         | `db/`                                                | db-schema                                   |
+| `.schema`     | Validates input that no contract covers (webhook, queue message, event)      | module                                               | schema                                      |
+| `.config`     | Environment variables                                                        | `shared/config/`                                     | helper                                      |
+| `.helper`     | Pure functions                                                               | module, `shared/helpers/`                            | helper                                      |
 
 <!-- /extensions -->
 
-- A request goes: route → controller → service → repository.
-- A controller calls one service, and that service does the whole action.
-- A service can call other services, in its own module or another one. When an action needs several steps (create a user, then upload their avatar), its service calls one service per step. Services never call each other in a circle, directly or through others.
-- Another module can use only a module's `.service`, `.type`, `.constant` and `.error` files: never its route, controller or repositories.
-- A service is named `<verb>-<module>.service.ts`, with `find`, `create`, `update` or `delete`, and the plural for a list: `create-user.service.ts`, `find-users.service.ts`. Another verb only when none of the four fits: `follow-user.service.ts`.
-- A repository is named after its table, `<table>.repository.ts`, and imported whole: `import * as userRepository from "./repositories/user.repository"`, then `userRepository.findMany(…)`.
-- Every schema that checks an HTTP request is a `.contract`, so the frontend applies the same rules. It also sanitizes (trims, normalizes).
-- The entry point opens the database connection and passes it down: services and repositories receive it as a parameter, typed with `import type`.
-- A repository uses no library other than the ORM.
-- `.schema` checks the data that comes in. `.db-schema` describes the tables. They are always two files.
+**Layers**
+
+- A route can only call controllers and middlewares.
+- A controller can only call services, one per request, and import the zod schemas that validate it (`.contract`, `.schema`).
+- A service can call repositories, clients and other services, its own module's or another's.
+- Services never call each other in a circle.
+- A repository can only use the ORM.
+- Only a client can call an outside service. Every client is in `lib/`.
+
+**Modules**
+
+- One module per resource, sub-resources included.
+- A module can only use another module's `.service`, `.type`, `.constant` and `.error` files.
+- `shared/` and `lib/` never import a module.
+
+**Names**
+
+- Service: `<verb>-<module>.service.ts`, plural for a list. The verb is `find`, `create`, `update` or `delete`; another one only when none fits.
+- Repository: `<table>.repository.ts`.
+
+**Schemas**
+
+- `.contract` checks a request from the frontend.
+- `.schema` checks any other input.
+- `.db-schema` describes a table.
+- `.schema` and `.db-schema` are always two files.
 
 **Rules no tool checks**
 
-- A route has no logic. A controller calls one service.
-- A service and a repository follow the names above.
+- A route has no logic.
+- A controller calls one service.
+- Services and repositories follow the names above.
