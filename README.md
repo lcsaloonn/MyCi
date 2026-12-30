@@ -5,9 +5,8 @@ The CI of my apps: the file architecture rules for TypeScript monorepos (React, 
 - [claude/](claude/): what Claude Code loads in every app, copied into its `.claude/rules/myci/`:
   - [architecture/](claude/architecture/): the file architecture, one file per zone (`common.md` for all). Each file has one role, given by its suffix (`name.role.ts`), which decides where it goes and what it may import.
   - [code/](claude/code/): how to write the code, one file per zone, never repeating the architecture.
-  - [stack.md](claude/stack.md): the libraries every app uses, which the rules may name.
 
-  Each file other than `common.md` and `stack.md` names the paths it applies to, so Claude loads it only there.
+  Each file other than `common.md` names the paths it applies to, so Claude loads it only there.
 - [extensions.cjs](extensions.cjs): every extension, defined once: what it is for, where it goes, what it may import, the libraries it may use.
 - [biome.json](biome.json): file names, libraries by role, `fetch`, `process.env`, re-exports, cycles. Generated from `extensions.cjs` by [scripts/build-biome.mjs](scripts/build-biome.mjs): run `pnpm build`, which also writes the extension tables of `claude/architecture/` ([scripts/build-docs.mjs](scripts/build-docs.mjs)).
 - [dependency-cruiser.cjs](dependency-cruiser.cjs): folders and what each file may import. [check-structure.mjs](check-structure.mjs) runs it once per app, service and package.
@@ -20,7 +19,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
 1. Install it, pinned to a tag (it brings dependency-cruiser; the app has `typescript` 7.1+ and `@biomejs/biome`):
 
    ```sh
-   pnpm add -D github:lcsaloonn/MyCi#v1.2.1
+   pnpm add -D github:lcsaloonn/MyCi#v2.0.0
    ```
 
 2. Extend the Biome config in `biome.jsonc`:
@@ -51,7 +50,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `servi
    on: [push, pull_request]
    jobs:
      check:
-       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v1.2.1
+       uses: lcsaloonn/MyCi/.github/workflows/check.yml@v2.0.0
    ```
 
    It runs `biome ci .`, `check-structure`, then the app's `typecheck`, `test` and `build` scripts when they exist.

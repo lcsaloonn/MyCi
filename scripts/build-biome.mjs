@@ -32,7 +32,6 @@ const ZONES = [
 		entries: "(?:main|server)[.]ts",
 	},
 	{ zone: "shared", where: ["packages/shared/src/**"] },
-	{ zone: "db", where: ["packages/db/src/**"] },
 	{ zone: "ui", where: ["packages/ui/src/**"] },
 ];
 
@@ -92,7 +91,7 @@ const FILE_NAMES = [
 
 // ------------------------------------------------------------- Libraries by role
 const WEB_ROOTS = ["apps/web*/src"];
-const BACKEND_ROOTS = ["apps/api*/src", "services/*/src", "packages/db/src"];
+const BACKEND_ROOTS = ["apps/api*/src", "services/*/src"];
 const inRoots = (roots, role) => roots.map((root) => `${root}/**/*.${role}.ts`);
 
 // Each extension that may use a restricted library lifts it from its family's base list.
