@@ -17,7 +17,8 @@
 	],
 	"scripts": {
 		"build": "node scripts/build-biome.mjs && node scripts/build-docs.mjs && biome format --write biome.json claude/",
-		"test": "node test/run.mjs"
+		"test": "node test/run.mjs",
+		"ci": "npm run build && biome ci . && npm test"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10"
