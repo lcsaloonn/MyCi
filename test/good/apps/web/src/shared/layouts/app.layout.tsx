@@ -1,3 +1,3 @@
-import { AppHeader } from "../components/app/app-header/app-header.component";
+import { UserAvatar } from "../components/user-avatar/user-avatar.component";
 
-export const AppLayout = () => AppHeader();
+export const AppLayout = () => UserAvatar();

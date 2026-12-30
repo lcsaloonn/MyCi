@@ -8,13 +8,12 @@ import extensions from "../extensions.cjs";
 const { LIBRARIES, FAMILIES, ZONES: EXTENSIONS } = extensions;
 
 const NAME = "[a-z0-9]+(?:-[a-z0-9]+)*"; // kebab-case
-const SRC = ["apps/*/src/**", "services/*/src/**", "packages/*/src/**"];
+const SRC = ["apps/*/src/**", "packages/*/src/**"];
 const TESTS = "**/__test__/**";
 
 // ------------------------------------------------------------- File names
-// Later zones win over earlier ones, so the catch-all for packages comes first.
 const ZONES = [
-	{ zone: "other", where: ["packages/*/src/**"] },
+	{ zone: "packages", where: ["packages/*/src/**"] },
 	{
 		zone: "web",
 		where: ["apps/web*/src/**"],
@@ -26,13 +25,6 @@ const ZONES = [
 		where: ["apps/api*/src/**"],
 		entries: "(?:main|app|router|server)[.]ts",
 	},
-	{
-		zone: "services",
-		where: ["services/*/src/**"],
-		entries: "(?:main|server)[.]ts",
-	},
-	{ zone: "shared", where: ["packages/shared/src/**"] },
-	{ zone: "ui", where: ["packages/ui/src/**"] },
 ];
 
 const oneOf = (parts) => `(?:${parts.filter(Boolean).join("|")})`;
@@ -91,7 +83,7 @@ const FILE_NAMES = [
 
 // ------------------------------------------------------------- Libraries by role
 const WEB_ROOTS = ["apps/web*/src"];
-const BACKEND_ROOTS = ["apps/api*/src", "services/*/src"];
+const BACKEND_ROOTS = ["apps/api*/src"];
 const inRoots = (roots, role) => roots.map((root) => `${root}/**/*.${role}.ts`);
 
 // Each extension that may use a restricted library lifts it from its family's base list.
@@ -108,19 +100,13 @@ const BACKEND_BASE = ["frontend", "ui", "orm", "sdk"];
 
 // Later rules win, so each one lists everything its files may not import.
 const LIBRARY_RULES = [
-	{ includes: ["apps/web*/src/**", "packages/ui/src/**"], forbid: WEB_BASE },
+	{ includes: ["apps/web*/src/**"], forbid: WEB_BASE },
 	...roleLibraryRules(FAMILIES.web, WEB_ROOTS, WEB_BASE),
 	{
-		includes: ["apps/web*/src/shared/components/ui/**", "packages/ui/src/**"],
+		includes: ["apps/web*/src/shared/components/ui/**"],
 		forbid: WEB_BASE.filter((library) => library !== "ui"),
 	},
-	{
-		includes: [
-			...BACKEND_ROOTS.map((root) => `${root}/**`),
-			"packages/shared/src/**",
-		],
-		forbid: BACKEND_BASE,
-	},
+	{ includes: BACKEND_ROOTS.map((root) => `${root}/**`), forbid: BACKEND_BASE },
 	...roleLibraryRules(FAMILIES.backend, BACKEND_ROOTS, BACKEND_BASE),
 ];
 
@@ -187,11 +173,7 @@ const envRoles = [
 		Object.values(FAMILIES).flatMap((family) => flagged(family, "env")),
 	),
 ];
-const BACKEND_AND_PACKAGES = [
-	"apps/api*/src",
-	"services/*/src",
-	"packages/*/src",
-];
+const BACKEND_AND_PACKAGES = ["apps/api*/src", "packages/*/src"];
 
 const ALLOWED = [
 	{
@@ -228,6 +210,8 @@ const EXEMPT = [
 // ------------------------------------------------------------- Style (every file)
 const STYLE = {
 	formatter: { enabled: true },
+	// without it, Biome formats the frontmatter of .md files (Claude rules) as Markdown
+	markdown: { parser: { frontmatter: true } },
 	linter: {
 		enabled: true,
 		rules: {

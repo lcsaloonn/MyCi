@@ -3,6 +3,11 @@
 	"formatter": {
 		"enabled": true
 	},
+	"markdown": {
+		"parser": {
+			"frontmatter": true
+		}
+	},
 	"linter": {
 		"enabled": true,
 		"rules": {
@@ -50,7 +55,7 @@
 			}
 		},
 		{
-			"includes": ["apps/*/src/**", "services/*/src/**", "packages/*/src/**"],
+			"includes": ["apps/*/src/**", "packages/*/src/**"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -88,7 +93,6 @@
 			"includes": [
 				"apps/web*/src/**/*.service.ts",
 				"apps/api*/src/**/*.client.ts",
-				"services/*/src/**/*.client.ts",
 				"packages/*/src/**/*.client.ts",
 				"**/__test__/**"
 			],
@@ -108,7 +112,7 @@
 						"useFilenamingConvention": {
 							"level": "error",
 							"options": {
-								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component|context)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|query|mutation|store|service|schema|config|helper|type|constant|error|middleware|repository|client)[.]ts)"
+								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component|context)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|query|mutation|store|service|schema|config|helper|type|constant|error|middleware|repository|client)[.]ts|[a-z0-9]+(?:-[a-z0-9]+)*-(?:request|response)[.]contract[.]ts)"
 							}
 						}
 					}
@@ -195,96 +199,6 @@
 			}
 		},
 		{
-			"includes": ["services/*/src/**", "!**/__test__/**"],
-			"linter": {
-				"rules": {
-					"style": {
-						"useFilenamingConvention": {
-							"level": "error",
-							"options": {
-								"match": "(?:(?:main|server)[.]ts|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:handler|service|repository|client|db|db-schema|schema|config|helper|type|constant|error)[.]ts)"
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": ["services/*/src/**/__test__/**"],
-			"linter": {
-				"rules": {
-					"style": {
-						"useFilenamingConvention": {
-							"level": "error",
-							"options": {
-								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:service|helper)[.]test[.]ts"
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": ["packages/shared/src/**", "!**/__test__/**"],
-			"linter": {
-				"rules": {
-					"style": {
-						"useFilenamingConvention": {
-							"level": "error",
-							"options": {
-								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:helper|type|constant|error)[.]ts|[a-z0-9]+(?:-[a-z0-9]+)*-(?:request|response)[.]contract[.]ts)"
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": ["packages/shared/src/**/__test__/**"],
-			"linter": {
-				"rules": {
-					"style": {
-						"useFilenamingConvention": {
-							"level": "error",
-							"options": {
-								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:helper)[.]test[.]ts"
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": ["packages/ui/src/**", "!**/__test__/**"],
-			"linter": {
-				"rules": {
-					"style": {
-						"useFilenamingConvention": {
-							"level": "error",
-							"options": {
-								"match": "(?:[a-z0-9]+(?:-[a-z0-9]+)*[.](?:component)[.]tsx|[a-z0-9]+(?:-[a-z0-9]+)*[.](?:hook|helper|type|constant|error)[.]ts)"
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": ["packages/ui/src/**/__test__/**"],
-			"linter": {
-				"rules": {
-					"style": {
-						"useFilenamingConvention": {
-							"level": "error",
-							"options": {
-								"match": "[a-z0-9]+(?:-[a-z0-9]+)*[.](?:helper)[.]test[.]ts"
-							}
-						}
-					}
-				}
-			}
-		},
-		{
 			"includes": ["apps/web*/src/routes/**"],
 			"linter": {
 				"rules": {
@@ -300,7 +214,7 @@
 			}
 		},
 		{
-			"includes": ["apps/web*/src/**", "packages/ui/src/**"],
+			"includes": ["apps/web*/src/**"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -329,7 +243,7 @@
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									}
 								],
 								"paths": {
@@ -384,7 +298,7 @@
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									}
 								]
 							}
@@ -423,7 +337,7 @@
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									}
 								]
 							}
@@ -433,10 +347,7 @@
 			}
 		},
 		{
-			"includes": [
-				"apps/web*/src/shared/components/ui/**",
-				"packages/ui/src/**"
-			],
+			"includes": ["apps/web*/src/shared/components/ui/**"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -487,11 +398,7 @@
 			}
 		},
 		{
-			"includes": [
-				"apps/api*/src/**",
-				"services/*/src/**",
-				"packages/shared/src/**"
-			],
+			"includes": ["apps/api*/src/**"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -507,11 +414,11 @@
 											"react-dom/**",
 											"@tanstack/**"
 										],
-										"message": "Frontend library: not in the backend nor in the shared package"
+										"message": "Frontend library: not in the backend"
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									},
 									{
 										"group": [
@@ -540,10 +447,7 @@
 			}
 		},
 		{
-			"includes": [
-				"apps/api*/src/**/*.repository.ts",
-				"services/*/src/**/*.repository.ts"
-			],
+			"includes": ["apps/api*/src/**/*.repository.ts"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -559,11 +463,11 @@
 											"react-dom/**",
 											"@tanstack/**"
 										],
-										"message": "Frontend library: not in the backend nor in the shared package"
+										"message": "Frontend library: not in the backend"
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									}
 								]
 							}
@@ -573,10 +477,7 @@
 			}
 		},
 		{
-			"includes": [
-				"apps/api*/src/**/*.client.ts",
-				"services/*/src/**/*.client.ts"
-			],
+			"includes": ["apps/api*/src/**/*.client.ts"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -592,11 +493,11 @@
 											"react-dom/**",
 											"@tanstack/**"
 										],
-										"message": "Frontend library: not in the backend nor in the shared package"
+										"message": "Frontend library: not in the backend"
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									},
 									{
 										"group": [
@@ -621,7 +522,7 @@
 			}
 		},
 		{
-			"includes": ["apps/api*/src/**/*.db.ts", "services/*/src/**/*.db.ts"],
+			"includes": ["apps/api*/src/**/*.db.ts"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -637,11 +538,11 @@
 											"react-dom/**",
 											"@tanstack/**"
 										],
-										"message": "Frontend library: not in the backend nor in the shared package"
+										"message": "Frontend library: not in the backend"
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									}
 								]
 							}
@@ -651,10 +552,7 @@
 			}
 		},
 		{
-			"includes": [
-				"apps/api*/src/**/*.db-schema.ts",
-				"services/*/src/**/*.db-schema.ts"
-			],
+			"includes": ["apps/api*/src/**/*.db-schema.ts"],
 			"linter": {
 				"rules": {
 					"style": {
@@ -670,11 +568,11 @@
 											"react-dom/**",
 											"@tanstack/**"
 										],
-										"message": "Frontend library: not in the backend nor in the shared package"
+										"message": "Frontend library: not in the backend"
 									},
 									{
 										"group": ["@chakra-ui/**"],
-										"message": "The UI library: only in shared/components/ui/ and packages/ui"
+										"message": "The UI library: only in shared/components/ui/"
 									},
 									{
 										"group": ["@aws-sdk/**"],

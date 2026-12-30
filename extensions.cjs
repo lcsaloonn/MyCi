@@ -1,8 +1,9 @@
 // Every file extension (role) in one place: what it is for, where it goes, what it may
 // import, and the libraries and globals it may use.
-// scripts/build-biome.mjs builds biome.json from it, and dependency-cruiser.cjs reads it.
-// scripts/build-docs.mjs writes their tables in claude/architecture/; the rest of those
-// files says the same in words: change both together.
+// scripts/build-biome.mjs builds biome.json from it: file names, libraries, fetch, env.
+// scripts/build-docs.mjs writes its tables in claude/architecture/; the rest of those
+// files says the same in words: change both together. Folders and imports are only
+// written in the docs: no tool checks them.
 //
 // An entry, by the suffix it gives a file (`name.<suffix>.ts`):
 //   role       what the file is for
@@ -15,11 +16,11 @@
 //   env        true: it may read environment variables
 //   folders    where it goes:
 //              - web: folder names. `scope` says where those folders can be: "feature" (in a
-//                feature, its group's shared/ and the app's shared/), "group" (the group only)
-//                or "app" (the app's shared/ only). "components" is its component's folder.
+//                feature and in the app's shared/) or "app" (the app's shared/ only).
+//                "components" is its component's folder.
 //              - api: "module" (the module's root), "module/<folder>" (a folder of the
-//                module), or a folder of src/ ("db", "shared/<folder>").
-//              - services, and every package but ui and shared, are flat.
+//                module), or a folder of src/ ("db", "lib", "shared/<folder>").
+//              - packages are flat.
 
 // ---------------------------------------------------------------- Libraries
 // Libraries only some extensions may use. `packages` are Biome globs.
@@ -46,7 +47,7 @@ const LIBRARIES = {
 	},
 	ui: {
 		packages: ["@chakra-ui/**"],
-		message: "The UI library: only in shared/components/ui/ and packages/ui",
+		message: "The UI library: only in shared/components/ui/",
 	},
 	frontend: {
 		packages: [
@@ -56,7 +57,7 @@ const LIBRARIES = {
 			"react-dom/**",
 			"@tanstack/**",
 		],
-		message: "Frontend library: not in the backend nor in the shared package",
+		message: "Frontend library: not in the backend",
 	},
 	"tanstack-query": {
 		package: "@tanstack/react-query",
@@ -90,7 +91,7 @@ const neutral = (placement) =>
 	);
 
 const CONTRACT = {
-	role: "A request or response exchanged between apps and services, named `XxxRequest` or `XxxResponse`. Only in the `shared` package",
+	role: "A request or response exchanged between apps, named `XxxRequest` or `XxxResponse`. Only in `packages/`",
 	neutral: true,
 	canImport: [],
 };
@@ -113,7 +114,7 @@ const WEB = {
 		role: "Assembles a page",
 		jsx: true,
 		folders: ["views"],
-		scope: "group",
+		scope: "feature",
 		canImport: ["component", "hook", "query", "mutation", "context"],
 	},
 	layout: {
@@ -194,7 +195,7 @@ const WEB = {
 	...neutral({ folders: ["types", "components"], scope: "feature" }),
 };
 
-// ---------------------------------------------------------------- Backend (API and services)
+// ---------------------------------------------------------------- Backend (apps/api*)
 const BACKEND = {
 	service: {
 		role: "Business logic",
@@ -265,17 +266,8 @@ const API = {
 	},
 };
 
-const SERVICES = {
-	handler: {
-		role: "Entry of a lambda, cron job or queue",
-		canImport: ["service", "schema"],
-	},
-};
-
 // ---------------------------------------------------------------- Zones
-// The extensions each app, service and package accepts.
-const pick = (family, suffixes) =>
-	Object.fromEntries(suffixes.map((suffix) => [suffix, family[suffix]]));
+// The extensions each app and package accepts.
 const omit = (family, suffixes) =>
 	Object.fromEntries(
 		Object.entries(family).filter(([suffix]) => !suffixes.includes(suffix)),
@@ -302,25 +294,21 @@ const mergeFamilies = (...families) =>
 const ZONES = {
 	web: WEB,
 	api: { ...API, ...BACKEND },
-	services: { ...SERVICES, ...BACKEND },
-	ui: pick(WEB, ["component", "hook", "helper", "type", "constant", "error"]),
-	shared: {
-		...pick(BACKEND, ["helper", "type", "constant", "error"]),
+	// code shared between apps: no page, no layout, no route, no controller, and no
+	// database (it lives in the API that owns it)
+	packages: {
+		...mergeFamilies(
+			omit(WEB, ["view", "layout"]),
+			omit(API, ["route", "controller"]),
+			omit(BACKEND, ["db", "db-schema"]),
+		),
 		contract: CONTRACT,
 	},
-	// a package for one kind of app: no page, no layout, no route, no controller, and
-	// no database (it lives in the API or the service that owns it)
-	other: mergeFamilies(
-		omit(WEB, ["view", "layout"]),
-		omit(API, ["route", "controller"]),
-		omit(BACKEND, ["db", "db-schema"]),
-	),
 };
 
 module.exports = {
 	LIBRARIES,
 	ROUTE_FILES,
-	FAMILIES: { web: WEB, backend: BACKEND, api: API, services: SERVICES },
+	FAMILIES: { web: WEB, backend: BACKEND },
 	ZONES,
-	NEUTRAL: [...Object.keys(NEUTRAL), "contract"],
 };

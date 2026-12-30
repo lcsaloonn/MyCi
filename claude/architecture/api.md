@@ -1,9 +1,6 @@
 ---
-
 paths:
-
-- "apps/api*/**"
-
+  - "apps/api*/**"
 ---
 
 # API (`apps/api`)
@@ -54,9 +51,11 @@ apps/api/src/
 
 <!-- /extensions -->
 
+Biome checks each file's name and the libraries, `fetch` and `process.env` it uses. Nothing checks the folders, the "Can import" column or the rules below: follow them.
+
 **Layers**
 
-- A route can only call controllers and middlewares.
+- A route can only call controllers and middlewares, and has no logic.
 - A controller can only call services, one per request, and import the zod schemas that validate it (`.contract`, `.schema`).
 - A service can call repositories, clients and other services, its own module's or another's.
 - Services never call each other in a circle.
@@ -76,13 +75,7 @@ apps/api/src/
 
 **Schemas**
 
-- `.contract` checks a request from the frontend.
+- `.contract` checks a request from the frontend. It lives in `packages/`, so the frontend uses it too.
 - `.schema` checks any other input.
 - `.db-schema` describes a table.
 - `.schema` and `.db-schema` are always two files.
-
-**Rules no tool checks**
-
-- A route has no logic.
-- A controller calls one service.
-- Services and repositories follow the names above.

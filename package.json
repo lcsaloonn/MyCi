@@ -2,37 +2,27 @@
 	"name": "@lcsaloonn/myci",
 	"version": "1.0.0",
 	"private": true,
-	"description": "The CI of my apps: the file architecture rules, the Biome and dependency-cruiser checks that enforce them, and the Claude Code rules",
+	"description": "The CI of my apps: the file architecture rules, the Biome checks that enforce them, and the Claude Code rules",
 	"type": "module",
 	"bin": {
-		"check-structure": "./check-structure.mjs",
 		"copy-claude-rules": "./copy-claude-rules.mjs"
 	},
 	"exports": {
-		"./biome": "./biome.json",
-		"./dependency-cruiser": "./dependency-cruiser.cjs"
+		"./biome": "./biome.json"
 	},
 	"files": [
 		"biome.json",
-		"check-structure.mjs",
 		"claude",
-		"copy-claude-rules.mjs",
-		"dependency-cruiser.cjs",
-		"extensions.cjs"
+		"copy-claude-rules.mjs"
 	],
 	"scripts": {
 		"build": "node scripts/build-biome.mjs && node scripts/build-docs.mjs && biome format --write biome.json claude/",
 		"test": "node test/run.mjs"
 	},
-	"dependencies": {
-		"dependency-cruiser": "^18.9.1"
-	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.10",
-		"typescript": "^7.1.2"
+		"@biomejs/biome": "2.6.10"
 	},
 	"peerDependencies": {
-		"@biomejs/biome": "~2.6.10",
-		"typescript": ">=7.1"
+		"@biomejs/biome": "~2.6.10"
 	}
 }

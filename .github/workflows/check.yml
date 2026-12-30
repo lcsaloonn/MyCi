@@ -42,7 +42,6 @@ jobs:
             exit 1
           fi
       - run: pnpm exec biome ci .
-      - run: pnpm exec check-structure
       - run: pnpm run typecheck
       - run: pnpm run --if-present test
       - run: pnpm run --if-present build
