@@ -1,1 +1,2 @@
-export const toAddress = (name: string) => `${name}@example.com`;
+// process.env outside a config
+export const mailUrl = () => process.env.MAIL_URL;

@@ -21,14 +21,11 @@ const webFolder = (role, { folders, scope }) =>
 			if (folder === "components" && role !== "component") {
 				return "its component's folder";
 			}
-			if (scope === "group") {
-				return `the group's ${code(`${folder}/`)}`;
-			}
 			return code(scope === "app" ? `shared/${folder}/` : `${folder}/`);
 		})
 		.join(", or ");
 
-// Where an API file goes, in words: module, the module's `services/`, or `shared/clients/`.
+// Where an API file goes, in words: module, the module's `services/`, or `lib/`.
 const apiFolder = ({ folders }) =>
 	folders
 		.map((folder) => {

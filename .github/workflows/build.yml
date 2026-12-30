@@ -1,6 +1,6 @@
 # MyCi's own check: biome.json and the extension tables of claude/architecture/ are built
-# from extensions.cjs, the repo passes its own Biome config, and the checks still catch
-# what they should on the sample apps in test/.
+# from extensions.cjs, the repo passes its own Biome config, and Biome still catches what
+# it should on the sample apps in test/.
 name: build
 
 on:

@@ -1,4 +1,4 @@
-// a group imports another group
-import { PostCard } from "../../post/features/list/components/post-card/post-card.component";
+// the UI library outside shared/components/ui/
+import { Box } from "@chakra-ui/react";
 
-export const UserListView = () => PostCard();
+export const UserListView = () => Box;

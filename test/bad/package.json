@@ -1,0 +1,9 @@
+{
+	"name": "myci-bad",
+	"private": true,
+	"dependencies": {
+		"@chakra-ui/react": "*",
+		"@tanstack/react-query": "*",
+		"drizzle-orm": "*"
+	}
+}
