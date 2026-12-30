@@ -1,6 +1,6 @@
 {
 	"name": "@lcsaloonn/myci",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"private": true,
 	"description": "The CI of my apps: the file architecture rules, the Biome checks that enforce them, and the Claude Code rules",
 	"type": "module",
@@ -17,7 +17,8 @@
 	],
 	"scripts": {
 		"build": "node scripts/build-biome.mjs && node scripts/build-docs.mjs && biome format --write biome.json claude/",
-		"test": "node test/run.mjs"
+		"test": "node test/run.mjs",
+		"ci": "npm run build && biome ci . && npm test"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10"
