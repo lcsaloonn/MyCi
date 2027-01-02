@@ -16,7 +16,7 @@
 		"copy-claude-rules.mjs"
 	],
 	"scripts": {
-		"build": "node scripts/build-biome.mjs && node scripts/build-docs.mjs && biome format --write biome.json claude/",
+		"build": "node scripts/build-biome.mjs && node scripts/build-docs.mjs && biome format --write biome.json claude/ && node copy-claude-rules.mjs",
 		"test": "node test/run.mjs",
 		"ci": "npm run build && biome ci . && npm test"
 	},
