@@ -17,7 +17,7 @@ The app follows this layout: `apps/web*` (frontends), `apps/api*` (APIs), `packa
 1. Install it, pinned to a tag (the app has `@biomejs/biome` 2.6):
 
    ```sh
-   pnpm add -D github:lcsaloonn/MyCi#v1.1.0
+   pnpm add -D github:lcsaloonn/MyCi#v1.2.0
    ```
 
 2. Extend the Biome config in `biome.jsonc`:
